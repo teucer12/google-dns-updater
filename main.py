@@ -30,7 +30,7 @@ client = dns.Client(project=cfg.gcpProject, credentials=credentials)
 zone = client.zone(cfg.gcpDnsZoneName, cfg.gcpDnsDomain)
 
 records = ""
-changes = zone.changes()
+# changes = zone.changes()
 
 
 def page_not_found(e):
@@ -87,8 +87,8 @@ def main(request):
             a_record_found = True
             for data in record.rrdatas:
                 if test_for_record_change(data, ipv4):
-                    add_to_change_set(record, 'delete')
-                    add_to_change_set(create_record_set(host, record.record_type, ipv4), 'create')
+                    add_to_change_set(changes, record, 'delete')
+                    add_to_change_set(changes, create_record_set(host, record.record_type, ipv4), 'create')
                     a_record_changed = True
                     ret_val += "IPv4 changed successful.\n"
                 else:
@@ -97,8 +97,8 @@ def main(request):
             aaaa_record_found = True
             for data in record.rrdatas:
                 if test_for_record_change(data, ipv6):
-                    add_to_change_set(record, 'delete')
-                    add_to_change_set(create_record_set(host, record.record_type, ipv6), 'create')
+                    add_to_change_set(changes, record, 'delete')
+                    add_to_change_set(changes, create_record_set(host, record.record_type, ipv6), 'create')
                     aaaa_record_changed = True
                     ret_val += "IPv6 changed successful.\n"
                 else:
@@ -157,7 +157,7 @@ def create_record_set(host, record_type, ip):
     return record_set
 
 
-def add_to_change_set(record_set, atype):
+def add_to_change_set(changes, record_set, atype):
     if atype == 'delete':
         return changes.delete_record_set(record_set)
     else:
