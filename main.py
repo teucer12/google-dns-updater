@@ -79,7 +79,7 @@ def main(request):
 
     # Get a list of the current records
     records = get_records()
-	
+	changes = zone.changes()
 
     # Check for matching records
     for record in records:
